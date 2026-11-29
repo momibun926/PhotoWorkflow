@@ -15,7 +15,7 @@ def test_example_config_is_valid(tmp_path, monkeypatch):
     config = ConfigManager(ROOT / "config.example.json")
     assert config.get_directory("to_note")
     assert config.get("external_tools.flame_config") == "standard.yaml"
-    assert config.get_enabled_steps() == {k: True for k in ("gps_tag", "manual_gps", "copy", "exif_export", "frame")}
+    assert config.get_enabled_steps() == {k: True for k in ("gpx_import", "gps_tag", "manual_gps", "copy", "exif_export", "frame")}
 
 
 def test_explicit_missing_path_is_error(tmp_path, monkeypatch, make_config):

@@ -30,6 +30,7 @@ from typing import Callable, List, Optional
 
 from modules.config_manager import ConfigManager
 from modules.gps_tagger import apply_gps_tags
+from modules.gpx_importer import run_gpx_import
 from modules.photo_copier import categorize_files, copy_and_organize_photos
 from modules.frame_processor import run_frame_processing
 from modules.exif_exporter import export_exif
@@ -80,6 +81,11 @@ class WorkflowStep:
     requires_source: bool = True
 
 
+def step_gpx_import(ctx: WorkflowContext) -> bool:
+    """Google ドライブのフォルダから新しい GPX を取り込み元フォルダへコピーする。"""
+    return run_gpx_import(ctx.from_camera_dir, config=ctx.config)
+
+
 def step_gps_tag(ctx: WorkflowContext) -> bool:
     """GPSログに基づくGPS位置情報の書き込み。"""
     return apply_gps_tags(ctx.from_camera_dir, ctx.gpx_files, config=ctx.config)
@@ -127,6 +133,12 @@ def build_steps() -> List[WorkflowStep]:
     新しいステップを追加する場合はここに1行加えるだけでよい。
     """
     return [
+        WorkflowStep(
+            key="gpx_import",
+            label="GPX取り込み",
+            action=step_gpx_import,
+            requires_confirmation=False,
+        ),
         WorkflowStep(
             key="gps_tag",
             label="GPS位置情報の書き込み",

@@ -7,22 +7,26 @@
 
 ## 主な機能
 
-メニューから次の5つのステップを1つずつ、または順にまとめて実行できます。
+メニューから次の6つのステップを1つずつ、または順にまとめて実行できます。
 
-1. **GPS位置情報の書き込み**
+1. **GPX取り込み**
+   - Google ドライブのフォルダ（Google Drive for desktop で PC から見える場所）から、まだ取り込んでいない GPX を `from_camera` にコピーします。
+   - 取り込んだファイルは記録しておくので、`from_camera` から GPX を消しても、同じファイルをもう一度取り込みません。
+   - 同じ名前で上げ直された GPX（サイズか更新日時が変わったもの）は取り込み直します。
+2. **GPS位置情報の書き込み**
    - GPS ロガーなどの GPX ログをもとに、写真（JPEG・RAW）へ位置情報を書き込みます。
    - 既に位置情報がある写真は書き換えません。カメラ時計のずれも補正できます。
    - 付与できなかった写真は、理由（GPX の記録範囲外・撮影日時なし など）とあわせて表示します。
-2. **手動GPS情報付与**
+3. **手動GPS情報付与**
    - 地図をクリックして位置を選び、写真へ書き込む GUI ツールです（住所検索にも対応）。
    - 自動で付与できなかった写真に使います。
-3. **写真整理・コピー**
+4. **写真整理・コピー**
    - JPEG を `to_note` と追加のコピー先（Amazon Photos 用フォルダなど）へコピーします。
    - RAW を撮影日ごとのフォルダ（年/月/年月日）へコピーします。
    - コピーに成功したファイルだけを、取り込み元からゴミ箱へ移します。
-4. **EXIF抽出・書き出し処理**
+5. **EXIF抽出・書き出し処理**
    - `to_note` の写真の EXIF を、全タグの一覧（TSV）と写真ごとの `.exif` ファイルに書き出します。
-5. **フレーム付与処理**
+6. **フレーム付与処理**
    - 写真に余白・撮影データ（カメラ・レンズ・F値・シャッタースピード・ISO など）・ロゴを付けます。
    - レイアウトは YAML で自由に決められます。作成済みのものは飛ばし、新しい写真だけを処理します。
 
@@ -35,7 +39,7 @@
 ```mermaid
 graph TD
     A[カメラ / メディア] -->|取り込み| B[from_camera]
-    G[GPX ログ] --> C
+    G[GPX ログ<br>（Google ドライブ）] -->|GPX取り込み| B
     B --> C[GPS位置情報の書き込み]
     C --> D[手動GPS情報付与<br>（自動で付与できなかった写真）]
     D --> E[写真整理・コピー]
@@ -82,11 +86,12 @@ python main.py
   取り込み元: C:\SHARE\Photo\from_camera
     JPEG 120 件 / RAW 120 件 / GPX 2 件
 --------------------------------------------------
-  [1] GPS位置情報の書き込み
-  [2] 手動GPS情報付与
-  [3] 写真整理・コピー
-  [4] EXIF抽出・書き出し処理
-  [5] フレーム付与処理
+  [1] GPX取り込み
+  [2] GPS位置情報の書き込み
+  [3] 手動GPS情報付与
+  [4] 写真整理・コピー
+  [5] EXIF抽出・書き出し処理
+  [6] フレーム付与処理
   [A] 全ステップを順に実行（各ステップの前に確認あり）
   [Q] 終了
 --------------------------------------------------
@@ -158,7 +163,36 @@ Windows では Windows 10 以降のコンソール（Windows Terminal・PowerShe
 | `--version` | バージョンを表示 |
 | `--config PATH` | 使用する `config.json` を指定（見つからない場合はエラーで終了。省略時は `main.py` のあるフォルダ → カレントディレクトリの順に探す） |
 
-ステップ名: `gps_tag` / `manual_gps` / `copy` / `exif_export` / `frame`
+ステップ名: `gpx_import` / `gps_tag` / `manual_gps` / `copy` / `exif_export` / `frame`
+
+## GPX取り込み（Google ドライブから）
+
+GPS ロガーのアプリなどで Google ドライブに上げた GPX を、「GPX取り込み」ステップが `from_camera` にコピーします。
+全ステップ実行では GPS位置情報の書き込みの直前に確認なしで実行するので、GPX を手でダウンロードする必要はありません。
+
+1. PC に [Google Drive for desktop](https://www.google.com/drive/download/) を入れ、GPX を上げているアカウントでログインする。
+   マイドライブが `G:\マイドライブ` のようにエクスプローラーから見えるようになる。
+2. `config.json` の `gpx_import.source_dir` に、GPX を上げているフォルダのパスを書く（例: `"G:\\マイドライブ\\旅行"`）。
+
+```json
+"gpx_import": {
+  "source_dir": "G:\\マイドライブ\\旅行",
+  "history_file": "gpx_import_history.json",
+  "first_run_days": 7
+}
+```
+
+| キー | 内容 |
+|---|---|
+| `source_dir` | 取り込み元のフォルダ。直下の GPX（拡張子は `file_types.gpx_extensions`）が対象。空なら何もしない |
+| `history_file` | 取り込んだ GPX の記録（既定 `gpx_import_history.json`。相対パスは `config.json` のあるフォルダ基準）。Git の管理対象外 |
+| `first_run_days` | 初回（記録ファイルが無いとき）に取り込む範囲（既定 7 日）。これより前に更新された GPX は取り込まず、取り込み済みとして記録する（過去の GPX をまとめて取り込まないため） |
+
+- 取り込むのは「記録に無い GPX」と「記録したときからサイズか更新日時が変わった GPX」です。
+- `from_camera` に同じ名前で中身の違う GPX がある場合は上書きしません（消すと次回取り込みます）。
+- 取り込み元のフォルダが見つからない（Google Drive for desktop が起動していないなど）・コピーに失敗した場合は「失敗」と表示し、残りのステップは続けます。失敗した GPX は記録しないので、次回また取り込みます。
+- 記録を消すと、次回は初回として扱います。古い GPX を取り込みたいときは、`from_camera` に手でコピーしてください。
+- 使わない場合は `gpx_import.source_dir` を空にするか、`steps.gpx_import` を `false` にします。
 
 ## 設定（config.json）
 
@@ -388,6 +422,7 @@ python -m modules.manual_gps_tagger
 | `modules/__init__.py` | バージョン番号（`__version__`） |
 | `main.py` | メニュー・コマンドラインオプション・ステップの順番 |
 | `modules/console.py` | 画面表示（見出し・まとめ・進み具合の行）。処理の関数は画面に直接表示せず、各ステップの入口がここを使って表示する |
+| `modules/gpx_importer.py` | GPX取り込み（処理は `import_gpx_files()`、画面表示つきの入口は `run_gpx_import()`） |
 | `modules/gps_tagger.py` | GPS位置情報の書き込み（処理は `geotag_photos()`、画面表示つきの入口は `apply_gps_tags()`） |
 | `modules/manual_gps_tagger.py` | 手動GPS付与ツール（GUI） |
 | `modules/photo_copier.py` | 写真整理・コピー（処理は `copy_jpegs()` / `copy_raws()` / `trash_files()`、入口は `copy_and_organize_photos()`） |

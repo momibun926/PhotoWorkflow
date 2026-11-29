@@ -342,7 +342,7 @@ class ConfigManager(_ConfigFile):
 
     def get_enabled_steps(self) -> Dict[str, bool]:
         """ステップごとの有効/無効。steps に書かれていないステップは有効。"""
-        enabled = {"gps_tag": True, "manual_gps": True, "copy": True, "exif_export": True, "frame": True}
+        enabled = {"gpx_import": True, "gps_tag": True, "manual_gps": True, "copy": True, "exif_export": True, "frame": True}
         enabled.update({k: v for k, v in self.config.get("steps", {}).items() if not k.startswith("_")})
         return enabled
 

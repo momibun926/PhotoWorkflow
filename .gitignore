@@ -9,6 +9,8 @@
 
 # 個人環境の設定（config.example.json をコピーして作る）
 config.json
+# GPX取り込みの記録（個人の環境ごとに作られる）
+gpx_import_history.json
 
 # STEP 2.5 / STEP 3 の出力（テストなどで作られた場合）
 exif_data/

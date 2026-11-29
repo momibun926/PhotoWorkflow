@@ -19,6 +19,14 @@
     "_comment_exiftool": "exiftool の実行ファイルのフルパス",
     "exiftool": "C:\\Tools\\exiftool\\exiftool.exe"
   },
+  "gpx_import": {
+    "_comment": "GPX取り込み: Google ドライブのフォルダ（Google Drive for desktop で PC から見える場所）にある GPX のうち、まだ取り込んでいないものを from_camera にコピーする。source_dir を空にすると何もしない",
+    "source_dir": "G:\\マイドライブ\\GPX",
+    "_comment_history_file": "取り込んだ GPX の記録。相対パスは config.json のあるフォルダ基準。消すと次回は初回として扱う",
+    "history_file": "gpx_import_history.json",
+    "_comment_first_run_days": "初回（記録ファイルが無いとき）に取り込む範囲。この日数以内に更新された GPX だけを取り込み、それより古いものは取り込み済みとして記録する",
+    "first_run_days": 7
+  },
   "gps": {
     "_comment_camera_clock_offset": "カメラ時計のずれ補正。値は『GPS時刻 − カメラ時刻』を [+|-]時:分:秒 で書く（例: カメラが1分30秒遅れているなら +00:01:30）。空なら補正なし。タイムゾーンではない（+09:00 などを入れると位置がずれる）",
     "camera_clock_offset": "",
@@ -46,6 +54,7 @@
   },
   "steps": {
     "_comment": "false にしたステップは、メニューからも全ステップ実行でも実行しない",
+    "gpx_import": true,
     "gps_tag": true,
     "manual_gps": true,
     "copy": true,
